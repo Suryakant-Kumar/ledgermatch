@@ -1,5 +1,6 @@
 import unittest
 import workflows
+from product import lookup
 
 
 class NetRegressionTests(unittest.TestCase):
@@ -60,6 +61,17 @@ class MatchRegressionTests(unittest.TestCase):
     def test_regression_match_05_no_rows(self):
         self.assertEqual(workflows.match("tx-100", 100, []), "missing")
 
+class SearchRegressionTests(unittest.TestCase):
+    DATA = {'refunds': [['A', '1000', '200'], ['B', '500', '0']]}
+
+    def test_search_found_ignores_case_and_spaces(self):
+        self.assertEqual(lookup(self.DATA, ' a ')[2], [('A', 1000, 200, 800, 'partial')])
+
+    def test_search_unknown_reference(self):
+        self.assertEqual(lookup(self.DATA, 'Z')[2], [])
+        
+    def test_search_empty_query(self):
+        self.assertEqual(lookup(self.DATA, '')[2], [])
 
 if __name__ == "__main__":
     unittest.main()
